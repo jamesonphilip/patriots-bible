@@ -52,6 +52,10 @@ export default function SearchScreen() {
         const r = await searchVerses(text.trim());
         setResults(r);
         setSearched(true);
+      } catch (e) {
+        console.warn('Search failed', e);
+        setResults([]);
+        setSearched(true);
       } finally {
         setLoading(false);
       }
