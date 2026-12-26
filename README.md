@@ -23,11 +23,13 @@ npx expo start      # scan QR with Expo Go app
 | Feature | How to use |
 |---|---|
 | **Read** | Books → Chapters → Verses |
-| **Bookmark** | Tap a verse → "Bookmark" |
-| **Highlight** | Long-press a verse → pick color |
-| **Note** | Tap a verse → "Add Note" |
-| **Search** | Full-text search across all 31K+ verses |
+| **Bookmark** (Premium) | Tap a verse → "Bookmark" |
+| **Highlight** (Premium) | Long-press a verse → pick color |
+| **Note** (Premium) | Tap a verse → "Add Note" |
+| **Search** | Full-text search across all 31K+ verses. Punctuation is ignored, so "faith, hope" and "Lord's" work as typed; the last word matches as a prefix while you type |
 | **Font size** | A- / A+ buttons in reader header |
+
+Bookmarks, highlights, and notes open the Premium paywall for free users.
 
 ---
 
@@ -39,10 +41,13 @@ patriots-bible/
 ├── src/
 │   ├── context/
 │   │   ├── DatabaseContext.tsx      # DB init, seeding state
-│   │   └── ReaderContext.tsx        # Font size state
+│   │   ├── ReaderContext.tsx        # Font size state
+│   │   └── SubscriptionContext.tsx  # Premium status + paywall state
 │   ├── database/
 │   │   ├── database.ts              # SQLite init + seed logic
 │   │   ├── queries.ts               # All DB queries
+│   │   ├── ftsQuery.ts              # Turns search input into a safe FTS5 query
+│   │   ├── ftsQuery.test.mjs        # Unit tests for ftsQuery (npm test)
 │   │   └── types.ts                 # TypeScript types
 │   ├── navigation/
 │   │   ├── index.tsx                # Bottom tab navigator
@@ -57,12 +62,25 @@ patriots-bible/
 │   ├── components/
 │   │   ├── VerseRow.tsx             # Individual verse with actions
 │   │   ├── ColorPicker.tsx          # Highlight color selector
-│   │   └── NoteModal.tsx            # Note editor sheet
+│   │   ├── NoteModal.tsx            # Note editor sheet
+│   │   └── PaywallModal.tsx         # Premium upgrade sheet
 │   └── theme/index.ts               # Colors, typography, spacing
-├── scripts/seed-bible.ts            # Dev utility to pre-download KJV
+├── scripts/
+│   ├── seed-bible.ts                # Dev utility to pre-download KJV
+│   └── generate-assets.js           # Generates icon and splash images
 ├── app.json                         # Expo config
 └── eas.json                         # EAS Build config
 ```
+
+---
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the unit tests with Node's built-in test runner (Node 22.6 or later, no extra packages).
 
 ---
 

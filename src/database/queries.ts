@@ -1,5 +1,6 @@
 import { getDatabase } from './database';
 import type { Book, Verse, Bookmark, Highlight, Note, VerseAnnotations } from './types';
+import { buildFtsQuery } from './ftsQuery';
 
 // ─── Books ───────────────────────────────────────────────────────────────────
 
@@ -52,8 +53,8 @@ export async function getChapterVerses(bookId: number, chapter: number): Promise
 
 export async function searchVerses(query: string): Promise<Verse[]> {
   const db = await getDatabase();
-  const sanitized = query.replace(/['"]/g, '').trim();
-  if (!sanitized) return [];
+  const match = buildFtsQuery(query);
+  if (!match) return [];
 
   const rows = await db.getAllAsync<{
     id: number; book_id: number; name: string; chapter: number; verse: number; text: string;
@@ -65,7 +66,7 @@ export async function searchVerses(query: string): Promise<Verse[]> {
      WHERE verses_fts MATCH ?
      ORDER BY b.id, v.chapter, v.verse
      LIMIT 200`,
-    [sanitized + '*']
+    [match]
   );
   return rows.map(r => ({
     id: r.id,
